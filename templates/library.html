@@ -1,31 +1,32 @@
 {% extends "base.html" %}
+{% block header %}
+  <button class="button subtle" id="install" type="button" hidden>Installieren</button>
+  {{ super() }}
+{% endblock %}
 {% block content %}
-<section class="hero">
-  <div>
-    <h1>Deine Videos</h1>
-    <p>Such dir aus, was du schauen möchtest!</p>
-  </div>
-  <div class="hero-art" aria-hidden="true"><span>▶</span></div>
-</section>
 {% if videos %}
   <ul class="video-grid" aria-label="Deine Videos">
     {% for video in videos %}
     <li>
-      <a class="video-card" href="{{ url_for('watch', video_id=video.id) }}">
+      <a class="video-card" href="{{ url_for('watch', video_id=video.id) }}"
+         data-source="{{ url_for('media', video_id=video.id, filename='video.mp4') }}">
         <div class="cover">
           <img src="{{ url_for('media', video_id=video.id, filename='poster.jpg') }}" alt="" width="640" height="360" loading="lazy">
-          <span class="play-icon" aria-hidden="true">▶</span>
-          {% if video.duration %}<span class="duration">{{ video.duration | runtime }}</span>{% endif %}
         </div>
         <span class="card-title">{{ video.title }}</span>
       </a>
     </li>
     {% endfor %}
   </ul>
+  <dialog id="playback" aria-label="Wiedergabe">
+    <div class="playback-surface">
+      <video id="video" controls playsinline></video>
+      <button class="button player-close" type="button" aria-label="Schließen">×</button>
+    </div>
+  </dialog>
+  <p id="player-error" role="alert" hidden>Das Video konnte nicht abgespielt werden.</p>
 {% else %}
-  <section class="empty">
-    <h2>Hier kommen deine Videos hin</h2>
-    <p>Ein Erwachsener kann dein erstes Video hinzufügen.</p>
-  </section>
+  <p class="empty">Noch keine Videos.</p>
 {% endif %}
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='watch.js') }}" defer></script>{% endblock %}

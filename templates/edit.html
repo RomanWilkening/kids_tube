@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Video bearbeiten · Kids Tube{% endblock %}
+{% block header %}<a class="button subtle" href="{{ url_for('admin') }}">← Verwaltung</a>{% endblock %}
+{% block content %}
+<section class="panel editor">
+  <h1>Video bearbeiten</h1>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <label for="title">Titel</label>
+    <input id="title" name="title" value="{{ title }}" maxlength="{{ [200, video.title | length] | max }}" required>
+    <p id="poster-label">Vorschaubild</p>
+    <video id="poster-video" aria-labelledby="poster-label" controls playsinline preload="metadata"
+           poster="{{ url_for('media', video_id=video.id, filename='poster.jpg') }}"
+           src="{{ url_for('media', video_id=video.id, filename='video.mp4') }}"></video>
+    <div class="actions">
+      <input id="poster-time" name="poster_time" type="hidden">
+      <button id="pick-poster" class="button subtle" type="button" disabled>Aktuelles Bild übernehmen</button>
+      <span id="poster-status" role="status"></span>
+    </div>
+    {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+    <button class="button primary save" type="submit">Speichern</button>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='edit.js') }}" defer></script>{% endblock %}

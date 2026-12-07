@@ -44,3 +44,11 @@ docker compose up -d
 ```
 
 Verwende denselben Compose-Projektnamen, damit die vorhandene Mediathek eingebunden bleibt. Bei einem eigenen Bind-Mount braucht die Webanwendung Schreibzugriff auf das Datenverzeichnis und die SQLite-Datei. Prüfe bei einem Fehlschlag des Initialisierungsschritts, ob der Mount schreibgeschützt ist oder das Dateisystem Eigentümerwechsel verbietet.
+
+## Als App installieren
+
+Rufe Kids Tube über eine HTTPS-Adresse mit gültigem Zertifikat auf, z. B. hinter einem Reverse-Proxy. `http://localhost` funktioniert ebenfalls auf dem Gerät, auf dem der Dienst läuft. Eine LAN-IP über HTTP ermöglicht die Nutzung im Browser, bietet aber keine vollständige PWA-Unterstützung.
+
+Wenn der Browser die Installation anbietet, erscheint **Installieren** in der Übersicht. Auf iPhone und iPad wähle in Safari **Teilen → Zum Home-Bildschirm**. Die App spielt Videos vom eigenen Kids-Tube-Server ab und braucht eine Verbindung zu diesem Server.
+
+Unter **Für Erwachsene → Bearbeiten** kannst du den Titel ändern und im Video zum gewünschten Bild spulen. Wähle **Aktuelles Bild übernehmen** und dann **Speichern**.

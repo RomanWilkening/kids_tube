@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff8eb">
   <title>{% block title %}Kids Tube{% endblock %}</title>
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}">
+  <script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
   <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
@@ -12,7 +15,9 @@
   <header class="site-header">
     <div class="shell header-inner">
       <a class="brand" href="{{ url_for('library') }}"><span class="brand-icon" aria-hidden="true">▶</span> Kids<span class="brand-accent">Tube</span></a>
+      <div class="header-actions">
       {% block header %}<a class="button subtle" href="{{ url_for('admin') }}">Für Erwachsene</a>{% endblock %}
+      </div>
     </div>
   </header>
   <main class="shell">

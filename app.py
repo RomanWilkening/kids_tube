@@ -1,5 +1,6 @@
 import hmac
 import json
+import math
 import os
 import re
 import secrets
@@ -11,6 +12,7 @@ import time
 from contextlib import contextmanager
 from datetime import timedelta
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from urllib.parse import parse_qs, urlsplit
 
 from flask import (
@@ -87,6 +89,15 @@ def run_media(command, timeout):
     ).stdout
 
 
+def extract_poster(source, destination, seconds):
+    run_media([
+        "ffmpeg", "-nostdin", "-v", "error", "-ss", f"{seconds:.6f}",
+        "-i", str(source), "-map", "0:v:0", "-frames:v", "1",
+        "-vf", "scale=640:-2", "-update", "1", str(destination),
+    ], 30)
+    return destination.exists() and destination.stat().st_size > 0
+
+
 def import_video(video_id):
     work = data / f".import-{video_id}"
     target = data / video_id
@@ -121,18 +132,10 @@ def import_video(video_id):
             raise RuntimeError("Die Videodatei ist leer.")
         with (work / "video.mp4").open("rb") as file:
             os.fsync(file.fileno())
-        run_media([
-            "ffmpeg", "-nostdin", "-v", "error",
-            "-ss", str(min(5, (metadata.get("duration") or 0) / 4)),
-            "-i", str(work / "video.mp4"), "-frames:v", "1",
-            "-vf", "scale=640:-2", "-update", "1", str(work / "poster.jpg"),
-        ], 120)
-        if not (work / "poster.jpg").exists():
-            run_media([
-                "ffmpeg", "-nostdin", "-v", "error", "-i", str(work / "video.mp4"),
-                "-frames:v", "1", "-vf", "scale=640:-2", "-update", "1",
-                str(work / "poster.jpg"),
-            ], 120)
+        if not extract_poster(work / "video.mp4", work / "poster.jpg",
+                              min(5, (metadata.get("duration") or 0) / 4)):
+            if not extract_poster(work / "video.mp4", work / "poster.jpg", 0):
+                raise RuntimeError("Das Vorschaubild konnte nicht erstellt werden.")
         (work / "source.info.json").unlink()
         source.unlink()
         shutil.rmtree(target, ignore_errors=True)
@@ -204,6 +207,11 @@ def headers(response):
     if request.path.startswith("/admin"):
         response.headers["Cache-Control"] = "no-store"
     return response
+
+
+@app.get("/service-worker.js")
+def service_worker():
+    return send_from_directory(app.static_folder, "service-worker.js", max_age=0)
 
 
 @app.get("/healthz")
@@ -295,6 +303,56 @@ def add_video():
             flash("Video zum Import vorgemerkt.")
         else:
             flash("Dieses Video steht bereits in der Liste.")
+    return redirect(url_for("admin"), code=303)
+
+
+@app.route("/admin/videos/<video_id>/edit", methods=["GET", "POST"])
+def edit_video(video_id):
+    if not session.get("admin"):
+        abort(403)
+    video = ready_video(video_id)
+    if request.method == "GET":
+        return render_template("edit.html", video=video, title=video["title"])
+
+    title = request.form.get("title", "").strip()
+    timestamp = request.form.get("poster_time", "")
+    if not title or len(title) > max(200, len(video["title"])):
+        return render_template("edit.html", video=video, title=title,
+                               error="Bitte gib einen gültigen Titel ein."), 400
+    try:
+        seconds = float(timestamp) if timestamp else None
+        if seconds is not None and (not math.isfinite(seconds) or seconds < 0):
+            raise ValueError
+    except ValueError:
+        return render_template("edit.html", video=video, title=title,
+                               error="Die Position im Video ist ungültig."), 400
+
+    folder = data / video_id
+    try:
+        if seconds is None:
+            with database() as db:
+                updated = db.execute(
+                    "UPDATE videos SET title=? WHERE id=? AND state='ready'", (title, video_id)
+                ).rowcount
+                if not updated:
+                    abort(404)
+        else:
+            with TemporaryDirectory(prefix=".poster-", dir=folder) as temp:
+                poster = Path(temp) / "poster.jpg"
+                if not extract_poster(folder / "video.mp4", poster, seconds):
+                    return render_template("edit.html", video=video, title=title,
+                                           error="An dieser Stelle ist kein Bild verfügbar."), 422
+                with database() as db:
+                    updated = db.execute(
+                        "UPDATE videos SET title=? WHERE id=? AND state='ready'", (title, video_id)
+                    ).rowcount
+                    if not updated:
+                        abort(404)
+                    poster.replace(folder / "poster.jpg")
+    except (OSError, subprocess.SubprocessError) as error:
+        app.logger.warning("Vorschaubild %s: %s", video_id, error)
+        return render_template("edit.html", video=video, title=title,
+                               error="Das Vorschaubild konnte nicht gespeichert werden."), 422
     return redirect(url_for("admin"), code=303)
 
 
