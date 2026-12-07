@@ -32,3 +32,15 @@ docker compose up -d
 ```
 
 Für einen lokalen Image-Build kannst du `docker build -t ghcr.io/romanwilkening/kids_tube:latest .` verwenden.
+
+### SQLite kann die Datenbank nicht öffnen
+
+Der Webdienst verwendet UID und GID `10001`. Die aktuelle Compose-Datei korrigiert beim Initialisieren die Eigentümer im dedizierten Datenvolume. Bei `sqlite3.OperationalError: unable to open database file` übernimm die aktuelle [compose.yaml](https://raw.githubusercontent.com/RomanWilkening/kids_tube/main/compose.yaml) in dein bestehendes Compose-Projekt und führe im selben Verzeichnis aus:
+
+```sh
+docker compose stop kids-tube
+docker compose run --rm kids-tube-data-init
+docker compose up -d
+```
+
+Verwende denselben Compose-Projektnamen, damit die vorhandene Mediathek eingebunden bleibt. Bei einem eigenen Bind-Mount braucht die Webanwendung Schreibzugriff auf das Datenverzeichnis und die SQLite-Datei. Prüfe bei einem Fehlschlag des Initialisierungsschritts, ob der Mount schreibgeschützt ist oder das Dateisystem Eigentümerwechsel verbietet.
