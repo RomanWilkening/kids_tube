@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{% block viewport %}, viewport-fit=cover{% endblock %}
+{% block body_class %}library-page{% endblock %}
 {% block header %}
   <button class="button subtle" id="install" type="button" hidden>Installieren</button>
   {{ super() }}

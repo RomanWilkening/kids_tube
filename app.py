@@ -38,6 +38,7 @@ thread_wakeup = threading.Event()
 login_lock = threading.Lock()
 login_attempts = {}
 video_id_pattern = re.compile(r"[A-Za-z0-9_-]{11}")
+video_order = "sort_order IS NULL, sort_order, added_at DESC, rowid DESC"
 
 
 @contextmanager
@@ -52,11 +53,14 @@ def database():
 
 
 with database() as db:
+    db.execute("BEGIN IMMEDIATE")
     db.execute("""CREATE TABLE IF NOT EXISTS videos (
         id TEXT PRIMARY KEY, title TEXT NOT NULL, state TEXT NOT NULL,
         duration INTEGER, height INTEGER, error TEXT,
         added_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     )""")
+    if "sort_order" not in {column["name"] for column in db.execute("PRAGMA table_info(videos)")}:
+        db.execute("ALTER TABLE videos ADD COLUMN sort_order INTEGER")
     db.execute("UPDATE videos SET state = 'queued' WHERE state = 'running'")
 
 
@@ -223,7 +227,7 @@ def health():
 def library():
     with database() as db:
         videos = db.execute(
-            "SELECT * FROM videos WHERE state='ready' ORDER BY added_at DESC, rowid DESC"
+            f"SELECT * FROM videos WHERE state='ready' ORDER BY {video_order}"
         ).fetchall()
     return render_template("library.html", videos=videos)
 
@@ -272,7 +276,9 @@ def admin():
     if not session.get("admin"):
         return render_template("login.html")
     with database() as db:
-        videos = db.execute("SELECT * FROM videos ORDER BY added_at DESC, rowid DESC").fetchall()
+        videos = db.execute(
+            f"SELECT * FROM videos ORDER BY state='ready', {video_order}"
+        ).fetchall()
     return render_template("admin.html", videos=videos)
 
 
@@ -354,6 +360,30 @@ def edit_video(video_id):
         return render_template("edit.html", video=video, title=title,
                                error="Das Vorschaubild konnte nicht gespeichert werden."), 422
     return redirect(url_for("admin"), code=303)
+
+
+@app.post("/admin/videos/<video_id>/move")
+def move_video(video_id):
+    if not session.get("admin"):
+        abort(403)
+    direction = request.form.get("direction")
+    if direction not in {"up", "down"}:
+        abort(400)
+    with database() as db:
+        db.execute("BEGIN IMMEDIATE")
+        ids = [row["id"] for row in db.execute(
+            f"SELECT id FROM videos WHERE state='ready' ORDER BY {video_order}"
+        )]
+        if video_id not in ids:
+            abort(404)
+        index = ids.index(video_id)
+        neighbor = index + (-1 if direction == "up" else 1)
+        if 0 <= neighbor < len(ids):
+            ids[index], ids[neighbor] = ids[neighbor], ids[index]
+            db.executemany(
+                "UPDATE videos SET sort_order=? WHERE id=?", enumerate(ids)
+            )
+    return redirect(url_for("admin", _anchor=f"video-{video_id}"), code=303)
 
 
 @app.post("/admin/videos/<video_id>/<action>")

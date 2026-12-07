@@ -52,3 +52,5 @@ Rufe Kids Tube über eine HTTPS-Adresse mit gültigem Zertifikat auf, z. B. hint
 Wenn der Browser die Installation anbietet, erscheint **Installieren** in der Übersicht. Auf iPhone und iPad wähle in Safari **Teilen → Zum Home-Bildschirm**. Die App spielt Videos vom eigenen Kids-Tube-Server ab und braucht eine Verbindung zu diesem Server.
 
 Unter **Für Erwachsene → Bearbeiten** kannst du den Titel ändern und im Video zum gewünschten Bild spulen. Wähle **Aktuelles Bild übernehmen** und dann **Speichern**.
+
+Mit den Pfeilen **↑** und **↓** in der Verwaltung änderst du die Reihenfolge der abspielbereiten Videos in der Kinderübersicht. Sobald du eine Reihenfolge festlegst, erscheinen neu importierte Videos am Ende.
