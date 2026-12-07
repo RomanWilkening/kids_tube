@@ -53,4 +53,4 @@ Wenn der Browser die Installation anbietet, erscheint **Installieren** in der Ü
 
 Unter **Für Erwachsene → Bearbeiten** kannst du den Titel ändern und im Video zum gewünschten Bild spulen. Wähle **Aktuelles Bild übernehmen** und dann **Speichern**.
 
-Mit den Pfeilen **↑** und **↓** in der Verwaltung änderst du die Reihenfolge der abspielbereiten Videos in der Kinderübersicht. Sobald du eine Reihenfolge festlegst, erscheinen neu importierte Videos am Ende.
+Ziehe in der Verwaltung ein Video am Griff an seine neue Position. Die Reihenfolge wird beim Loslassen gespeichert. Mit der Tastatur wählst du den Griff per Leertaste, verschiebst das Video mit den Pfeiltasten und legst es mit Eingabe ab. Sobald du eine Reihenfolge festlegst, erscheinen neu importierte Videos am Ende.

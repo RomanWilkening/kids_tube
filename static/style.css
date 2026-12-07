@@ -109,11 +109,36 @@ input:not([type=hidden]) { display: block; width: 100%; min-width: 0; min-height
 .video-details { min-width: 0; overflow-wrap: anywhere; }
 .state { display: block; color: var(--muted); }
 .actions { flex-wrap: wrap; }
-.sort-controls { display: flex; gap: 6px; }
-.sort-button { min-width: 46px; padding-inline: 8px; font-size: 1.25rem; }
+.admin-list li:has(.sort-form:not([hidden])) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.sort-handle {
+  min-width: 46px;
+  padding-inline: 5px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  font-size: 1.5rem;
+}
+.sort-active { background: #f4edff; }
+.sort-active .sort-handle { cursor: grabbing; }
+.sort-before { box-shadow: inset 0 3px var(--violet); }
+.sort-after { box-shadow: inset 0 -3px var(--violet); }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 660px) {
   .form-row, .admin-list li { flex-direction: column; align-items: stretch; }
+  .admin-list li:has(.sort-form:not([hidden])) { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  .admin-list li:has(.sort-form:not([hidden])) .actions { grid-column: 2; }
 }
 
 .header-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }

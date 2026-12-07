@@ -367,7 +367,7 @@ def move_video(video_id):
     if not session.get("admin"):
         abort(403)
     direction = request.form.get("direction")
-    if direction not in {"up", "down"}:
+    if direction not in {"up", "down", "before", "after"}:
         abort(400)
     with database() as db:
         db.execute("BEGIN IMMEDIATE")
@@ -377,12 +377,21 @@ def move_video(video_id):
         if video_id not in ids:
             abort(404)
         index = ids.index(video_id)
-        neighbor = index + (-1 if direction == "up" else 1)
-        if 0 <= neighbor < len(ids):
-            ids[index], ids[neighbor] = ids[neighbor], ids[index]
-            db.executemany(
-                "UPDATE videos SET sort_order=? WHERE id=?", enumerate(ids)
-            )
+        if direction in {"before", "after"}:
+            target = request.form.get("target")
+            if target == video_id or target not in ids:
+                abort(409)
+            ids.pop(index)
+            destination = ids.index(target) + (direction == "after")
+            ids.insert(destination, video_id)
+        else:
+            destination = index + (-1 if direction == "up" else 1)
+            if 0 <= destination < len(ids):
+                ids[index], ids[destination] = ids[destination], ids[index]
+            else:
+                destination = index
+        if destination != index:
+            db.executemany("UPDATE videos SET sort_order=? WHERE id=?", enumerate(ids))
     return redirect(url_for("admin", _anchor=f"video-{video_id}"), code=303)
 
 
