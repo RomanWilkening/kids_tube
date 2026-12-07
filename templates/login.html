@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Anmelden · Kids Tube{% endblock %}
+{% block header %}<a class="button subtle" href="{{ url_for('library') }}">← Alle Videos</a>{% endblock %}
+{% block content %}
+<section class="panel login">
+  <h1>Für Erwachsene</h1>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <label for="password">Admin-Passwort</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+    {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+    <button class="button primary" type="submit">Anmelden</button>
+  </form>
+</section>
+{% endblock %}

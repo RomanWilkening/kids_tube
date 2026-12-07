@@ -1,0 +1,15 @@
+services:
+  kids-tube:
+    image: ghcr.io/romanwilkening/kids_tube:latest
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${KIDS_TUBE_PORT:-3000}:3000"
+    environment:
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?ADMIN_PASSWORD in .env setzen}"
+      COOKIE_SECURE: "${COOKIE_SECURE:-0}"
+    volumes:
+      - kids-tube-data:/data
+
+volumes:
+  kids-tube-data:

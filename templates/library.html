@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Deine Videos</h1>
+    <p>Such dir aus, was du schauen möchtest!</p>
+  </div>
+  <div class="hero-art" aria-hidden="true"><span>▶</span></div>
+</section>
+{% if videos %}
+  <ul class="video-grid" aria-label="Deine Videos">
+    {% for video in videos %}
+    <li>
+      <a class="video-card" href="{{ url_for('watch', video_id=video.id) }}">
+        <div class="cover">
+          <img src="{{ url_for('media', video_id=video.id, filename='poster.jpg') }}" alt="" width="640" height="360" loading="lazy">
+          <span class="play-icon" aria-hidden="true">▶</span>
+          {% if video.duration %}<span class="duration">{{ video.duration | runtime }}</span>{% endif %}
+        </div>
+        <span class="card-title">{{ video.title }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <section class="empty">
+    <h2>Hier kommen deine Videos hin</h2>
+    <p>Ein Erwachsener kann dein erstes Video hinzufügen.</p>
+  </section>
+{% endif %}
+{% endblock %}

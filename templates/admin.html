@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Verwaltung · Kids Tube{% endblock %}
+{% block header %}
+  <form action="{{ url_for('logout') }}" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <button class="button subtle" type="submit">Abmelden</button>
+  </form>
+{% endblock %}
+{% block content %}
+<a class="button subtle" href="{{ url_for('library') }}">← Alle Videos</a>
+<h1 class="page-title">Videos verwalten</h1>
+<section class="panel">
+  <h2>Video hinzufügen</h2>
+  <form action="{{ url_for('add_video') }}" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <label for="url">YouTube-Link</label>
+    <div class="form-row">
+      <input id="url" name="url" type="url" placeholder="https://www.youtube.com/watch?v=…" required maxlength="2000">
+      <button class="button primary" type="submit">Herunterladen</button>
+    </div>
+  </form>
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+  <p class="notice {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+  {% endfor %}
+</section>
+<section class="panel" id="admin-library" data-status-url="{{ url_for('status') }}">
+  <h2>Mediathek</h2>
+  {% if videos %}
+  {% set states = {'queued': 'Wartet', 'running': 'Wird verarbeitet', 'ready': 'Abspielbereit', 'error': 'Import fehlgeschlagen'} %}
+  <ul class="admin-list">
+    {% for video in videos %}
+    <li data-id="{{ video.id }}" data-state="{{ video.state }}">
+      <div class="video-details">
+        <strong>{{ video.title }}</strong>
+        <span class="state">{{ states[video.state] }}{% if video.height %} · {{ video.height }}p{% endif %}{% if video.duration %} · {{ video.duration | runtime }}{% endif %}</span>
+        {% if video.error %}<details><summary>Fehlerdetails</summary><pre>{{ video.error }}</pre></details>{% endif %}
+      </div>
+      {% if video.state != 'running' %}
+      <div class="actions">
+        {% if video.state == 'ready' %}<a class="button subtle" href="{{ url_for('watch', video_id=video.id) }}">Ansehen</a>{% endif %}
+        {% if video.state == 'error' %}
+        <form action="{{ url_for('manage_video', video_id=video.id, action='retry') }}" method="post">
+          <input type="hidden" name="csrf" value="{{ csrf() }}">
+          <button class="button subtle" type="submit">Erneut versuchen</button>
+        </form>
+        {% endif %}
+        <form action="{{ url_for('manage_video', video_id=video.id, action='delete') }}" method="post" class="delete-form">
+          <input type="hidden" name="csrf" value="{{ csrf() }}">
+          <button class="button danger" type="submit">Entfernen</button>
+        </form>
+      </div>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Die Mediathek ist leer.</p>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='admin.js') }}" defer></script>{% endblock %}

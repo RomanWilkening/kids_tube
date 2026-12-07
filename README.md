@@ -1,0 +1,34 @@
+# Kids Tube
+
+Eine werbefreie Videothek fürs Heimnetz. Erwachsene fügen einzelne YouTube-Links hinzu. Kinder sehen die fertigen Videos als große Kacheln und kommen nach der Wiedergabe automatisch zur Übersicht zurück.
+
+## Mit Docker Compose starten
+
+1. Lade [compose.yaml](https://raw.githubusercontent.com/RomanWilkening/kids_tube/main/compose.yaml) und [.env.example](https://raw.githubusercontent.com/RomanWilkening/kids_tube/main/.env.example) auf deinen Docker-Host.
+2. Kopiere `.env.example` nach `.env` und setze `ADMIN_PASSWORD`. Verwende bei einem Passwort mit Dollarzeichen in der `.env` einfache Anführungszeichen.
+3. Starte im selben Verzeichnis:
+
+   ```sh
+   docker compose up -d
+   ```
+
+Die Seite ist im Heimnetz über `http://IP-DES-DOCKER-HOSTS:3000` erreichbar. Der Host-Port lässt sich mit `KIDS_TUBE_PORT` ändern. Für einen HTTPS-Reverse-Proxy setze `COOKIE_SECURE=1`. Das Standard-Setup überträgt das Admin-Passwort über HTTP und ist für ein vertrauenswürdiges Heimnetz gedacht.
+
+Das Image `ghcr.io/romanwilkening/kids_tube:latest` wird per GitHub Actions für Linux auf x86-64 und ARM64 gebaut. Falls das GHCR-Paket privat ist, melde den Docker-Host mit einem GitHub-PAT mit `read:packages` über `docker login ghcr.io` an. Die Paket-Sichtbarkeit lässt sich auf GitHub in den Package settings ändern.
+
+## Videos verwalten
+
+Öffne **Für Erwachsene**, melde dich an und füge einen YouTube-Link ein. Der Import läuft im Hintergrund. Nach Download und Aufbereitung erscheint das Video in der Kinderübersicht. Die Verwaltung zeigt auch Fehler an und erlaubt erneute Versuche oder das Entfernen eines Videos.
+
+Der Import verwendet die beste verfügbare Video- und Audiospur. Für die Wiedergabe wird das Video in voller Auflösung als H.264/AAC-MP4 abgelegt. Wenn die Videospur schon kompatibel ist, wird sie direkt übernommen. Die Umwandlung von hochauflösenden Videos kann je nach Host länger dauern und benötigt vorübergehend Platz für Quelle und Zieldatei. Die Wiedergabe erfolgt lokal ohne Kontakt zu YouTube. Geschützte Inhalte und laufende Livestreams werden nicht importiert. Lade nur Videos herunter, für die du die Erlaubnis hast.
+
+## Daten und Updates
+
+Das Volume `kids-tube-data` enthält Videos, Vorschaubilder und die SQLite-Datenbank. Sichere es bei gestopptem Container. Betreibe eine Instanz pro Volume. Zum Aktualisieren:
+
+```sh
+docker compose pull
+docker compose up -d
+```
+
+Für einen lokalen Image-Build kannst du `docker build -t ghcr.io/romanwilkening/kids_tube:latest .` verwenden.

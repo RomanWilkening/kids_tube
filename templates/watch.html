@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ video.title }} · Kids Tube{% endblock %}
+{% block header %}<a class="button subtle" href="{{ url_for('library') }}">← Alle Videos</a>{% endblock %}
+{% block content %}
+<section class="watch">
+  <h1>{{ video.title }}</h1>
+  <div class="player">
+    <video id="video" controls playsinline preload="metadata"
+           aria-label="{{ video.title }}"
+           data-library="{{ url_for('library') }}"
+           poster="{{ url_for('media', video_id=video.id, filename='poster.jpg') }}"
+           src="{{ url_for('media', video_id=video.id, filename='video.mp4') }}"></video>
+    <button id="big-play" class="big-play" type="button" aria-label="Video abspielen" hidden>▶</button>
+  </div>
+  <p id="player-error" role="alert" hidden>Das Video konnte nicht abgespielt werden.</p>
+  <a class="button primary" href="{{ url_for('library') }}">← Zurück zu deinen Videos</a>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='watch.js') }}" defer></script>{% endblock %}
