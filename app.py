@@ -94,7 +94,7 @@ def import_video(video_id):
     work.mkdir()
     try:
         run_media([
-            "yt-dlp", "--ignore-config", "--no-playlist", "--no-color",
+            "yt-dlp", "--ignore-config", "--no-cache-dir", "--no-playlist", "--no-color",
             "--no-progress", "--no-warnings", "--match-filter", "!is_live & !is_upcoming",
             "--js-runtimes", "node", "--socket-timeout", "20",
             "-f", "bv*+ba/b", "--merge-output-format", "mkv",
